@@ -1,0 +1,29 @@
+name: Deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      fail:
+        description: Simulate a failed deploy
+        type: boolean
+        default: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    # Jobs with an environment report deployments to Jira through GitHub for Jira.
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm test
+      - name: Deploy checkout
+        run: |
+          echo "Deploying storefront checkout to production"
+          if [ "${{ inputs.fail }}" = "true" ]; then
+            echo "Health check failed: saved-card checkout returned 500"
+            exit 1
+          fi
+          echo "Deployment healthy"
